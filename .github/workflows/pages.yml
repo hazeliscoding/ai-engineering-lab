@@ -1,6 +1,6 @@
-# Builds the site and deploys it to GitHub Pages.
-# Not authorized yet: it runs only when started by hand, and only after the owner turns on
-# Settings > Pages > Source: GitHub Actions. Add a push trigger once publishing is approved.
+# Builds the site and deploys it to https://hazeliscoding.github.io/ai-engineering-lab/.
+# It runs only when started by hand (Actions > Deploy site > Run workflow). Deploying on every push to main
+# is a separate decision; see ROADMAP.md.
 name: Deploy site
 
 on:

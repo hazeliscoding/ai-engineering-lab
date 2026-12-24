@@ -34,7 +34,7 @@ Pending the diagnostic.
 - Semantic Notes Search: a C# port with local parity tests, or Python with the official upstream grader?
   This gets decided at the project's Design step.
 - Which logo direction in `docs/brand/`.
-- When to publish the site. The repository has been public since 2026-12-23; Pages is not turned on yet.
+- Whether the site should deploy on every push to `main`. Today it deploys by hand.
 
 ## Last verified checks (2026-12-23, Windows 11, Node 24.20.0)
 

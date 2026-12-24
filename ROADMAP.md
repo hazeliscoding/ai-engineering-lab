@@ -17,6 +17,13 @@ milestone's "Done when" line says what has to be true, with evidence, before it 
 
 Newest first. A decision that changes is marked superseded, not deleted.
 
+### 2026-12-24: The site is public; deploys stay manual
+
+GitHub Pages is on (source: GitHub Actions), and the site is live at
+<https://hazeliscoding.github.io/ai-engineering-lab/>. `pages.yml` still runs only when started by hand.
+**Why:** the owner approved publishing, not automatic deploys, and a manual run keeps every public
+update deliberate. **Gave up:** a site that updates itself. It can fall behind `main` until the next run.
+
 ### 2026-12-23: Brand mark is the owner's pick
 
 Four logo directions are drafted in [`docs/brand/`](docs/brand/README.md), and the favicon stays a plain
@@ -31,6 +38,8 @@ is accessible and adds no dependencies. **Gave up:** quick text-defined diagrams
 a flowchart or a sequence diagram.
 
 ### 2026-12-23: GitHub Pages deploys by hand only, until publishing is approved
+
+*Superseded by "2026-12-24: The site is public; deploys stay manual".*
 
 `.github/workflows/pages.yml` runs only through `workflow_dispatch`, and nothing has been pushed.
 **Why:** publishing is the owner's call. **Gave up:** a live site on every push.
@@ -114,6 +123,7 @@ the owner's responsibility.
 - [x] Pages deploy workflow, prepared and not run
 - [ ] Placement diagnostic answered and the baseline recorded in `LEARNING.md`
 - [x] Repository published on GitHub (2026-12-23); CI passed on its first run
+- [x] Site published on GitHub Pages (2026-12-24)
 
 **Done when:** CI passes on GitHub and the diagnostic baseline is committed.
 
