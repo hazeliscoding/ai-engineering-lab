@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t"><title id="t">Direction 3, Monogram: an A whose right leg continues into an L</title>
+  <rect width="64" height="64" rx="14" fill="#fbfaf7" stroke="#d4d2cc"/>
+  <g fill="none" stroke="#141517" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 48 L26 16 L38 48 L50 48"/>
+  </g>
+  <path d="M19.5 36 L32.5 36" stroke="#2456c4" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

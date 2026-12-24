@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t"><title id="t">Direction 2, Three steps: learn, build, understand, rising left to right</title>
+  <rect width="64" height="64" rx="14" fill="#141517"/>
+  <g fill="#fff">
+    <rect x="14" y="36" width="9" height="14" rx="2.5" opacity="0.55"/>
+    <rect x="27.5" y="27" width="9" height="23" rx="2.5" opacity="0.8"/>
+  </g>
+  <rect x="41" y="16" width="9" height="34" rx="2.5" fill="#7aa8ff"/>
+</svg>
