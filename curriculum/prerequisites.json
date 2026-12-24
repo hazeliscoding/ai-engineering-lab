@@ -1,0 +1,248 @@
+{
+  "prerequisitesVersion": 1,
+  "about": "Lab learning modules, their prerequisite order and the upstream lessons each one draws on. Projects map to modules in catalog.json (lab.modules); project-to-project prerequisites come from upstream. Module status: planned (outline only), available (module page written), underway, verified (comprehension checked), placed-out (skipped after the placement diagnostic, baseline kept in LEARNING.md).",
+  "areas": [
+    { "id": "foundations", "title": "Foundations", "focus": "Probability, statistics, linear algebra, optimization, data splits, data quality, reproducibility" },
+    { "id": "ml", "title": "ML and neural networks", "focus": "Regression, classification, loss functions, gradients, backpropagation, embeddings, training vs. inference" },
+    { "id": "language-models", "title": "Language models", "focus": "Tokenization, context windows, attention, transformer blocks, decoding, sampling, instruction tuning, reasoning limits" },
+    { "id": "llm-apps", "title": "LLM application engineering", "focus": "APIs, streaming, structured outputs, tool contracts, state, context management, budgets" },
+    { "id": "retrieval", "title": "Retrieval", "focus": "Lexical search, embedding similarity, chunking, indexing, hybrid retrieval, reranking, provenance" },
+    { "id": "evaluation", "title": "Evaluation", "focus": "Ground truth, retrieval metrics, test datasets, statistical uncertainty, regression tests, judges and their limits" },
+    { "id": "agents", "title": "Agents", "focus": "Tool loops, state machines, planning, safe execution, multi-agent coordination, durable jobs, MCP" },
+    { "id": "production", "title": "Production", "focus": "Retries, cancellation, idempotency, caching, observability, deployment, security, privacy, cost and latency" },
+    { "id": "advanced", "title": "Advanced topics", "focus": "Local inference, model serving, fine-tuning, multimodality and other upstream curriculum topics" }
+  ],
+  "modules": [
+    {
+      "id": "f-vectors-similarity", "area": "foundations", "title": "Vectors, norms and similarity",
+      "outcome": "Compute dot products, norms and cosine similarity by hand and explain what each says about two vectors.",
+      "requires": [],
+      "upstreamLessons": ["phases/01-math-foundations/01-linear-algebra-intuition", "phases/01-math-foundations/02-vectors-matrices-operations", "phases/01-math-foundations/14-norms-and-distances"],
+      "page": "foundations/vectors-and-similarity", "status": "available"
+    },
+    {
+      "id": "f-probability-statistics", "area": "foundations", "title": "Probability and statistics",
+      "outcome": "Reason about distributions, expectation, variance, sampling error and confidence intervals for measured results.",
+      "requires": [],
+      "upstreamLessons": ["phases/01-math-foundations/06-probability-and-distributions", "phases/01-math-foundations/07-bayes-theorem", "phases/01-math-foundations/15-statistics-for-ml", "phases/01-math-foundations/16-sampling-methods"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "f-information-theory", "area": "foundations", "title": "Entropy and cross-entropy",
+      "outcome": "Explain entropy, cross-entropy and log-likelihood well enough to read a loss curve and a perplexity number.",
+      "requires": ["f-probability-statistics"],
+      "upstreamLessons": ["phases/01-math-foundations/09-information-theory"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "f-calculus-optimization", "area": "foundations", "title": "Derivatives, gradients and optimization",
+      "outcome": "Derive a gradient with the chain rule, run gradient descent on a small function and recognise numerical-stability failures.",
+      "requires": ["f-vectors-similarity"],
+      "upstreamLessons": ["phases/01-math-foundations/04-calculus-for-ml", "phases/01-math-foundations/05-chain-rule-and-autodiff", "phases/01-math-foundations/08-optimization", "phases/01-math-foundations/13-numerical-stability"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "f-graphs", "area": "foundations", "title": "Graphs and search",
+      "outcome": "Model prerequisites and dependencies as graphs; find orders, cycles and reachable sets.",
+      "requires": [],
+      "upstreamLessons": ["phases/01-math-foundations/21-graph-theory"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "f-data-discipline", "area": "foundations", "title": "Data discipline: splits, leakage and reproducibility",
+      "outcome": "Keep train, validation and test data separate, detect leakage and make a data pipeline reproducible.",
+      "requires": ["f-probability-statistics"],
+      "upstreamLessons": ["phases/00-setup-and-tooling/09-data-management", "phases/02-ml-fundamentals/09-model-evaluation", "phases/02-ml-fundamentals/10-bias-variance"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "m-supervised-learning", "area": "ml", "title": "Regression, classification and loss",
+      "outcome": "Fit linear and logistic regression from scratch and explain what the loss function rewards.",
+      "requires": ["f-calculus-optimization", "f-probability-statistics"],
+      "upstreamLessons": ["phases/02-ml-fundamentals/01-what-is-machine-learning", "phases/02-ml-fundamentals/02-linear-regression", "phases/02-ml-fundamentals/03-logistic-regression", "phases/03-deep-learning-core/05-loss-functions"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "m-neural-networks", "area": "ml", "title": "Neural networks and backpropagation",
+      "outcome": "Implement a small multi-layer network with backpropagation and explain training versus inference.",
+      "requires": ["m-supervised-learning"],
+      "upstreamLessons": ["phases/03-deep-learning-core/01-the-perceptron", "phases/03-deep-learning-core/02-multi-layer-networks", "phases/03-deep-learning-core/03-backpropagation", "phases/03-deep-learning-core/06-optimizers", "phases/03-deep-learning-core/10-mini-framework"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "m-embeddings", "area": "ml", "title": "Embeddings",
+      "outcome": "Explain how learned vectors place similar items near each other, and where that breaks.",
+      "requires": ["f-vectors-similarity", "m-neural-networks"],
+      "upstreamLessons": ["phases/05-nlp-foundations-to-advanced/03-word-embeddings-word2vec", "phases/05-nlp-foundations-to-advanced/22-embedding-models-deep-dive", "phases/11-llm-engineering/04-embeddings"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "lm-tokenization", "area": "language-models", "title": "Tokenization",
+      "outcome": "Build a byte-pair tokenizer and explain why token counts, not characters, drive context limits and cost.",
+      "requires": [],
+      "upstreamLessons": ["phases/10-llms-from-scratch/01-tokenizers", "phases/10-llms-from-scratch/02-building-a-tokenizer", "phases/05-nlp-foundations-to-advanced/19-subword-tokenization"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "lm-attention-transformers", "area": "language-models", "title": "Attention and transformer blocks",
+      "outcome": "Implement scaled dot-product self-attention and trace one token through a transformer block.",
+      "requires": ["m-neural-networks", "m-embeddings"],
+      "upstreamLessons": ["phases/07-transformers-deep-dive/01-why-transformers", "phases/07-transformers-deep-dive/02-self-attention-from-scratch", "phases/07-transformers-deep-dive/03-multi-head-attention", "phases/07-transformers-deep-dive/04-positional-encoding", "phases/07-transformers-deep-dive/05-full-transformer"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "lm-decoding-sampling", "area": "language-models", "title": "Decoding, sampling and context windows",
+      "outcome": "Explain greedy, temperature and top-p sampling, and what a context window and KV cache cost.",
+      "requires": ["lm-attention-transformers", "f-probability-statistics"],
+      "upstreamLessons": ["phases/07-transformers-deep-dive/07-gpt-causal-language-modeling", "phases/07-transformers-deep-dive/12-kv-cache-flash-attention", "phases/10-llms-from-scratch/04-pre-training-mini-gpt"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "lm-post-training-limits", "area": "language-models", "title": "Instruction tuning and reasoning limits",
+      "outcome": "Explain what instruction tuning and preference optimisation change, and name the failure modes they leave.",
+      "requires": ["lm-decoding-sampling"],
+      "upstreamLessons": ["phases/10-llms-from-scratch/06-instruction-tuning-sft", "phases/10-llms-from-scratch/07-rlhf", "phases/10-llms-from-scratch/08-dpo", "phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "a-structured-outputs", "area": "llm-apps", "title": "Structured outputs and model contracts",
+      "outcome": "Treat model output as untrusted input: validate it against a schema and bound any repair.",
+      "requires": [],
+      "upstreamLessons": ["phases/11-llm-engineering/03-structured-outputs", "phases/13-tools-and-protocols/04-structured-output", "phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "a-llm-api-budgets", "area": "llm-apps", "title": "LLM APIs, streaming and budgets",
+      "outcome": "Account for tokens, money and time per request, and consume a streamed response safely.",
+      "requires": ["lm-tokenization"],
+      "upstreamLessons": ["phases/00-setup-and-tooling/04-apis-and-keys", "phases/11-llm-engineering/11-caching-cost", "phases/11-llm-engineering/15-prompt-caching", "phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "a-context-state", "area": "llm-apps", "title": "Context engineering and state",
+      "outcome": "Decide what goes into a context window, what persists between turns and how to keep provenance.",
+      "requires": ["a-llm-api-budgets"],
+      "upstreamLessons": ["phases/11-llm-engineering/05-context-engineering", "phases/14-agent-engineering/07-memory-virtual-context-memgpt", "phases/14-agent-engineering/34-repo-memory-and-state"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "r-lexical-search", "area": "retrieval", "title": "Lexical search: TF-IDF and BM25",
+      "outcome": "Build an inverted index, weight terms by rarity and rank documents with an inspectable score.",
+      "requires": ["f-vectors-similarity"],
+      "upstreamLessons": ["phases/05-nlp-foundations-to-advanced/01-text-processing", "phases/05-nlp-foundations-to-advanced/02-bag-of-words-tfidf", "phases/05-nlp-foundations-to-advanced/14-information-retrieval-search"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "r-embedding-retrieval-rag", "area": "retrieval", "title": "Embedding retrieval, chunking and RAG",
+      "outcome": "Chunk documents, retrieve with embeddings or hybrid scores, rerank, and keep every answer traceable to its source.",
+      "requires": ["r-lexical-search", "m-embeddings"],
+      "upstreamLessons": ["phases/11-llm-engineering/06-rag", "phases/11-llm-engineering/07-advanced-rag", "phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "e-metrics-ground-truth", "area": "evaluation", "title": "Ground truth, metrics and regression tests",
+      "outcome": "Build a labelled test set, choose metrics that match the question, and gate changes on a regression suite.",
+      "requires": ["f-probability-statistics", "f-data-discipline"],
+      "upstreamLessons": ["phases/02-ml-fundamentals/09-model-evaluation", "phases/11-llm-engineering/10-evaluation", "phases/10-llms-from-scratch/10-evaluation"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "e-uncertainty-judges", "area": "evaluation", "title": "Uncertainty, calibration and model judges",
+      "outcome": "Report a score with its uncertainty, check calibration, and know when a model judge can be trusted.",
+      "requires": ["e-metrics-ground-truth"],
+      "upstreamLessons": ["phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks", "phases/14-agent-engineering/30-eval-driven-agent-development", "phases/18-ethics-safety-alignment/02-reward-hacking-goodhart"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "g-agent-loop-tools", "area": "agents", "title": "The agent loop and tool contracts",
+      "outcome": "Write a bounded observe-act loop with typed tools, explicit stop conditions and budgets.",
+      "requires": ["a-structured-outputs"],
+      "upstreamLessons": ["phases/14-agent-engineering/01-the-agent-loop", "phases/13-tools-and-protocols/01-the-tool-interface", "phases/13-tools-and-protocols/02-function-calling-deep-dive", "phases/13-tools-and-protocols/05-tool-schema-design", "phases/14-agent-engineering/06-tool-use-and-function-calling"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "g-safe-execution", "area": "agents", "title": "Safe execution, verification and sandboxes",
+      "outcome": "Confine what an agent can touch, require approval for side effects and verify results before trusting them.",
+      "requires": ["g-agent-loop-tools"],
+      "upstreamLessons": ["phases/14-agent-engineering/36-scope-contracts", "phases/14-agent-engineering/38-verification-gates", "phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust", "phases/14-agent-engineering/27-prompt-injection-defense"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "g-mcp-skills", "area": "agents", "title": "MCP and agent skills",
+      "outcome": "Expose and consume tools over MCP, and load skills progressively within a context budget.",
+      "requires": ["g-agent-loop-tools"],
+      "upstreamLessons": ["phases/13-tools-and-protocols/06-mcp-fundamentals", "phases/13-tools-and-protocols/07-building-an-mcp-server", "phases/13-tools-and-protocols/08-building-an-mcp-client", "phases/13-tools-and-protocols/22-skills-and-agent-sdks", "phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "g-multi-agent-durable", "area": "agents", "title": "Multi-agent coordination and durable work",
+      "outcome": "Coordinate agents through explicit state, leases and handoffs that survive crashes and retries.",
+      "requires": ["g-agent-loop-tools", "p-reliability"],
+      "upstreamLessons": ["phases/16-multi-agent-and-swarms/01-why-multi-agent", "phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern", "phases/16-multi-agent-and-swarms/11-handoffs-and-routines", "phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints", "phases/14-agent-engineering/28-orchestration-patterns"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "p-reliability", "area": "production", "title": "Retries, timeouts, idempotency and fallbacks",
+      "outcome": "Classify failures, retry only what is safe, bound total attempts and make repeated requests harmless.",
+      "requires": ["a-llm-api-budgets"],
+      "upstreamLessons": ["phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control", "phases/17-infrastructure-and-production/19-ai-gateways", "phases/17-infrastructure-and-production/16-model-routing", "phases/17-infrastructure-and-production/24-chaos-engineering-llm"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "p-observability-cost", "area": "production", "title": "Observability, cost and latency",
+      "outcome": "Trace a request end to end and attribute its latency and cost to the step that caused them.",
+      "requires": ["a-llm-api-budgets"],
+      "upstreamLessons": ["phases/17-infrastructure-and-production/13-llm-observability", "phases/17-infrastructure-and-production/08-inference-metrics-goodput", "phases/17-infrastructure-and-production/27-finops-llms", "phases/13-tools-and-protocols/20-opentelemetry-genai"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "p-security-privacy", "area": "production", "title": "Security, privacy and authorization",
+      "outcome": "Keep secrets and personal data out of prompts and logs, and authorise each capability separately.",
+      "requires": ["g-agent-loop-tools"],
+      "upstreamLessons": ["phases/17-infrastructure-and-production/25-security-secrets-audit", "phases/13-tools-and-protocols/15-mcp-security-tool-poisoning", "phases/13-tools-and-protocols/16-mcp-security-oauth-2-1", "phases/18-ethics-safety-alignment/15-indirect-prompt-injection", "phases/18-ethics-safety-alignment/22-differential-privacy-for-llms"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "x-local-inference-serving", "area": "advanced", "title": "Local inference and model serving",
+      "outcome": "Run a model locally, measure throughput and latency, and explain what quantization trades away.",
+      "requires": ["lm-decoding-sampling"],
+      "upstreamLessons": ["phases/10-llms-from-scratch/11-quantization", "phases/10-llms-from-scratch/12-inference-optimization", "phases/17-infrastructure-and-production/04-vllm-serving-internals", "phases/17-infrastructure-and-production/28-self-hosted-serving-selection"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "x-fine-tuning", "area": "advanced", "title": "Fine-tuning",
+      "outcome": "Decide when fine-tuning beats prompting or retrieval, and evaluate a LoRA run honestly.",
+      "requires": ["lm-post-training-limits", "e-metrics-ground-truth"],
+      "upstreamLessons": ["phases/11-llm-engineering/08-fine-tuning-lora", "phases/10-llms-from-scratch/06-instruction-tuning-sft"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "x-multimodal", "area": "advanced", "title": "Vision, audio and documents",
+      "outcome": "Work with pixels, audio samples and layout as evidence, with coordinates and timestamps kept intact.",
+      "requires": ["m-neural-networks"],
+      "upstreamLessons": ["phases/04-computer-vision", "phases/06-speech-and-audio", "phases/12-multimodal-ai"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "x-binary-analysis", "area": "advanced", "title": "Binary analysis and reverse engineering",
+      "outcome": "Read executable formats and lift machine code to inspectable structure, with evidence for each claim.",
+      "requires": [],
+      "upstreamLessons": ["phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch", "phases/13-tools-and-protocols/33-disassembly-and-control-flow", "phases/13-tools-and-protocols/34-lifting-to-pseudocode", "phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "x-generative-rl", "area": "advanced", "title": "Generative models and reinforcement learning",
+      "outcome": "Explain the main generative model families and the reinforcement-learning loop behind preference tuning.",
+      "requires": ["m-neural-networks"],
+      "upstreamLessons": ["phases/08-generative-ai", "phases/09-reinforcement-learning"],
+      "page": null, "status": "planned"
+    },
+    {
+      "id": "x-safety-alignment", "area": "advanced", "title": "Safety and alignment",
+      "outcome": "Recognise reward hacking, prompt injection and evaluation gaming, and know which mitigations are measured.",
+      "requires": ["lm-post-training-limits"],
+      "upstreamLessons": ["phases/18-ethics-safety-alignment"],
+      "page": null, "status": "planned"
+    }
+  ]
+}
