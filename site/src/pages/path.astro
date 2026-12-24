@@ -1,0 +1,73 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { curriculum, areaById, moduleById, moduleStep, projectsForModule, href, lessonTitle, upstreamLessonUrl } from '../lib/curriculum';
+
+const steps = new Map<number, typeof curriculum.modules>();
+for (const m of curriculum.modules) {
+  const n = moduleStep(m.id);
+  steps.set(n, [...(steps.get(n) ?? []), m]);
+}
+const ordered = [...steps.entries()].sort((a, b) => a[0] - b[0]);
+const headings = ordered.map(([n]) => ({ depth: 2, slug: `step-${n}`, text: `Step ${n}` }));
+---
+<StarlightPage frontmatter={{ title: 'Learning path', description: 'Prerequisite-aware modules, the upstream lessons they draw on and the projects that practise them.' }} headings={headings}>
+  <p class="lede">
+    Modules are grouped by prerequisite depth: everything in a step depends only on earlier steps, so modules within a step can be taken in any order.
+    Each project sits under its primary module. Status reflects committed evidence; a module stays “outline only” until its page is written.
+  </p>
+  <p class="lede">
+    The upstream projects are mostly deterministic engineering builds. The math and model internals (gradients, backpropagation, attention) come from the upstream course lessons linked under each module, so the path pairs the two.
+  </p>
+
+  {ordered.map(([n, modules]) => (
+    <section aria-labelledby={`step-${n}`}>
+      <h2 id={`step-${n}`}>Step {n}</h2>
+      <div class="module-list">
+        {modules.map(m => {
+          const projects = projectsForModule(m.id);
+          return (
+            <article class="module" id={m.id} aria-labelledby={`${m.id}-title`}>
+              <header>
+                <p class="area">{areaById.get(m.area)?.title}</p>
+                <h3 id={`${m.id}-title`}>{m.page ? <a href={href(`/${m.page}/`)}>{m.title}</a> : m.title}</h3>
+                <StatusBadge status={m.status} kind="module" />
+              </header>
+              <p>{m.outcome}</p>
+              {m.requires.length > 0 && (
+                <p class="meta">After: {m.requires.map((r, i) => <>{i > 0 && ', '}<a href={`#${r}`}>{moduleById.get(r)?.title}</a></>)}</p>
+              )}
+              <details>
+                <summary>Upstream lessons ({m.upstreamLessons.length})</summary>
+                <ul>{m.upstreamLessons.map(l => <li><a href={upstreamLessonUrl(l)}>{lessonTitle(l)}</a></li>)}</ul>
+              </details>
+              {projects.length > 0 && (
+                <details>
+                  <summary>Projects that start here ({projects.length})</summary>
+                  <ul class="projects">
+                    {projects.map(p => (
+                      <li><a href={href(`/projects/${p.id}/`)}>{p.upstream.title}</a> <span class="meta">Level {p.upstream.level}</span> <StatusBadge status={p.lab.status} /></li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  .lede { color: var(--sl-color-gray-2); }
+  .module-list { display: grid; gap: var(--lab-space-4); margin-block-start: var(--lab-space-4); }
+  .module { margin: 0; padding: var(--lab-space-5); background: var(--lab-surface); border: 1px solid var(--sl-color-hairline); border-radius: var(--lab-radius-lg); scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
+  .module header { display: grid; grid-template-columns: 1fr auto; align-items: start; column-gap: var(--lab-space-3); }
+  .module .area { grid-column: 1 / -1; margin: 0; font-size: var(--sl-text-xs); font-weight: 600; letter-spacing: 0.02em; color: var(--sl-color-gray-3); }
+  .module h3 { margin: 0; font-size: var(--sl-text-h4); }
+  .module > p { margin-block: var(--lab-space-3) 0; }
+  .module details { margin-block-start: var(--lab-space-3); }
+  .projects li { margin-block: var(--lab-space-1); }
+  .meta { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+</style>

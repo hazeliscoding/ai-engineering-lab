@@ -1,0 +1,131 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { catalog, curriculum, areaById, moduleById, href, STATUS, LEVEL_NAMES, LANGUAGE_LABEL, type Status } from '../../lib/curriculum';
+
+const projects = catalog.projects;
+const languageKey = (l: string) => l.toLowerCase();
+const languages = [...new Set(projects.flatMap(p => [...p.upstream.languages.map(languageKey), ...p.lab.language.choice]))].sort();
+const levels = [...new Set(projects.map(p => p.upstream.level))].sort();
+const statuses = (Object.keys(STATUS) as Status[]).filter(s => projects.some(p => p.lab.status === s));
+const areaOf = (id: string) => moduleById.get(id)?.area ?? '';
+---
+<StarlightPage frontmatter={{ title: 'Project catalog', description: `All ${projects.length} upstream projects, with honest lab status.` }}>
+  <p class="lede">
+    Every project in the upstream catalog at revision <code>{catalog.upstream.commit.slice(0, 7)}</code>, captured {catalog.upstream.capturedOn}:{' '}
+    {projects.filter(p => p.upstream.availability === 'ready').length} released and {projects.filter(p => p.upstream.availability === 'planned').length} planned.
+    The category is the area of the project's primary learning module.
+  </p>
+
+  <form class="filters" role="search" aria-label="Filter projects" data-filters>
+    <div class="field search">
+      <label for="q">Search</label>
+      <input id="q" name="q" type="search" placeholder="Title, tagline or skill" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="area">Category</label>
+      <select id="area" name="area"><option value="">All</option>{curriculum.areas.map(a => <option value={a.id}>{a.title}</option>)}</select>
+    </div>
+    <div class="field">
+      <label for="level">Level</label>
+      <select id="level" name="level"><option value="">All</option>{levels.map(l => <option value={String(l)}>{l} · {LEVEL_NAMES[l]}</option>)}</select>
+    </div>
+    <div class="field">
+      <label for="lang">Language</label>
+      <select id="lang" name="lang" aria-describedby="lang-hint"><option value="">All</option>{languages.map(l => <option value={l}>{LANGUAGE_LABEL[l] ?? l}</option>)}</select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status"><option value="">All</option>{statuses.map(s => <option value={s}>{STATUS[s].label}</option>)}</select>
+    </div>
+    <button type="reset" class="button quiet">Reset</button>
+    <p id="lang-hint" class="hint">Language matches the upstream implementation or the lab's proposed one.</p>
+  </form>
+  <p class="count" aria-live="polite" data-count>{projects.length} projects</p>
+
+  <ul class="project-list" data-list>
+    {projects.map(p => (
+      <li
+        class="project"
+        data-search={[p.upstream.title, p.upstream.tagline, ...p.upstream.skills, p.id].join(' ').toLowerCase()}
+        data-area={areaOf(p.lab.modules[0])}
+        data-level={String(p.upstream.level)}
+        data-lang={[...p.upstream.languages.map(languageKey), ...p.lab.language.choice].join(' ')}
+        data-status={p.lab.status}
+      >
+        <div class="project-head">
+          <a class="project-title" href={href(`/projects/${p.id}/`)}>{p.upstream.title}</a>
+          <StatusBadge status={p.lab.status} />
+        </div>
+        <p class="tagline">{p.upstream.tagline}</p>
+        <p class="meta">
+          <span>Level {p.upstream.level} · {LEVEL_NAMES[p.upstream.level]}</span>
+          <span>{areaById.get(areaOf(p.lab.modules[0]))?.title}</span>
+          <span>{p.upstream.stageCount ? `${p.upstream.stageCount} stages` : 'No stages yet'}</span>
+          <span>Upstream: {p.upstream.languages.join(', ')}</span>
+          <span>Lab: {p.lab.language.choice.map(l => LANGUAGE_LABEL[l] ?? l).join(', ')}{p.lab.language.decided ? '' : ' (proposed)'}</span>
+        </p>
+      </li>
+    ))}
+  </ul>
+  <p class="empty" hidden data-empty>No project matches these filters.</p>
+</StarlightPage>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-list] > li')];
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const keys = ['q', 'area', 'level', 'lang', 'status'] as const;
+
+  // Restore filters from the URL so a filtered view can be linked.
+  const params = new URLSearchParams(location.search);
+  for (const key of keys) {
+    const field = form.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement | null;
+    if (field && params.has(key)) field.value = params.get(key)!;
+  }
+
+  function apply() {
+    const data = new FormData(form);
+    const value = (k: string) => String(data.get(k) ?? '').trim().toLowerCase();
+    const words = value('q').split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const item of items) {
+      const d = item.dataset;
+      const match = words.every(w => d.search!.includes(w))
+        && (!value('area') || d.area === value('area'))
+        && (!value('level') || d.level === value('level'))
+        && (!value('lang') || d.lang!.split(' ').includes(value('lang')))
+        && (!value('status') || d.status === value('status'));
+      item.hidden = !match;
+      if (match) shown++;
+    }
+    count.textContent = `${shown} of ${items.length} projects`;
+    empty.hidden = shown > 0;
+    const next = new URLSearchParams();
+    for (const key of keys) if (value(key)) next.set(key, String(data.get(key)));
+    history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
+  }
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', e => { e.preventDefault(); apply(); });
+  form.addEventListener('reset', () => setTimeout(apply));
+  apply();
+</script>
+
+<style>
+  .lede { color: var(--sl-color-gray-2); }
+  .filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); align-items: end; gap: var(--lab-space-3); margin-block-start: var(--lab-space-5); padding: var(--lab-space-4); background: var(--lab-surface); border: 1px solid var(--sl-color-hairline); border-radius: var(--lab-radius-lg); }
+  .field { display: flex; flex-direction: column; gap: var(--lab-space-1); margin: 0; }
+  .field.search, .hint { grid-column: 1 / -1; }
+  .field select, .field input { inline-size: 100%; }
+  .field label { font-size: var(--sl-text-sm); font-weight: 600; color: var(--sl-color-gray-2); }
+  .hint { margin: 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  .count { margin-block: var(--lab-space-4) var(--lab-space-2); font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); font-variant-numeric: tabular-nums; }
+  .project-list { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--sl-color-hairline); }
+  .project { margin: 0; padding-block: var(--lab-space-4); border-block-end: 1px solid var(--sl-color-hairline); }
+  .project-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--lab-space-2); }
+  .project-title { font-weight: 600; font-size: 1.0625rem; }
+  .tagline { margin-block: var(--lab-space-1) 0; color: var(--sl-color-gray-2); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--lab-space-1) var(--lab-space-4); margin-block: var(--lab-space-2) 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .empty { color: var(--sl-color-gray-3); }
+</style>

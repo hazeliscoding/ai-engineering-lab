@@ -1,0 +1,10 @@
+---
+// Status is carried by text and a glyph, never by colour alone.
+import { STATUS, MODULE_STATUS, type Status, type ModuleStatus } from '../lib/curriculum';
+interface Props { status: Status | ModuleStatus; kind?: 'project' | 'module' }
+const { status, kind = 'project' } = Astro.props;
+const meta = kind === 'module' ? MODULE_STATUS[status as ModuleStatus] : STATUS[status as Status];
+---
+<span class={`badge tone-${meta.tone}`} title={kind === 'project' ? STATUS[status as Status].meaning : undefined}>
+  <span class="glyph" aria-hidden="true">{meta.glyph}</span>{meta.label}
+</span>

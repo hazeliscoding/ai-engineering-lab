@@ -1,0 +1,100 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { catalog, href, progress, LEVEL_NAMES } from '../lib/curriculum';
+
+const p = progress();
+const verified = catalog.projects.filter(x => ['verified', 'reflected'].includes(x.lab.status));
+const underway = catalog.projects.filter(x => ['learning', 'in-progress'].includes(x.lab.status));
+const stats = [
+  { value: `${p.verified} of ${p.ready}`, label: 'released projects verified' },
+  { value: `${p.stagesVerified} of ${p.stagesTotal}`, label: 'project stages verified' },
+  { value: `${p.modulesWritten} of ${p.modules}`, label: 'learning modules written' },
+  { value: `${p.planned}`, label: 'projects planned upstream' },
+];
+---
+<StarlightPage frontmatter={{ title: 'Learn it. Build it. Understand it.', template: 'splash', description: 'A public engineering notebook for learning AI engineering from the math up.', prev: false, next: false }} hasSidebar={false}>
+  <div class="home">
+    <header class="home-intro">
+      <p class="eyebrow">A public engineering notebook</p>
+      <h1 id="_top" class="home-title">AI Engineering Lab</h1>
+      <p class="home-subtitle">Learn it. Build it. Understand it.</p>
+      <p class="home-lede">
+        Learning AI engineering from the math up: the fundamentals implemented by hand, then every project in the <a href={catalog.upstream.catalogPage}>AI Engineering from Scratch</a>{' '}
+        catalog built, tested and explained.
+        Every status on this site comes from a committed check, not a checkbox.
+      </p>
+      <div class="home-actions">
+        <a class="button primary" href={href('/foundations/vectors-and-similarity/')}>Start with foundations</a>
+        <a class="button" href={href('/projects/')}>Browse all {catalog.projects.length} projects</a>
+        <a class="button quiet" href={href('/path/')}>See the learning path</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="standing" class="home-section">
+      <h2 id="standing">Where things stand</h2>
+      <dl class="stats not-content">
+        {stats.map(s => <div class="stat"><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+      </dl>
+      <p class="caption">Counted when the site was built, from <code>curriculum/catalog.json</code> at upstream revision <code>{catalog.upstream.commit.slice(0, 7)}</code>.</p>
+    </section>
+
+    <section aria-labelledby="underway" class="home-section">
+      <h2 id="underway">Underway</h2>
+      {underway.length ? (
+        <ul class="plain-list">{underway.map(x => <li><a href={href(`/projects/${x.id}/`)}>{x.upstream.title}</a> <StatusBadge status={x.lab.status} /></li>)}</ul>
+      ) : (
+        <p class="empty">Nothing yet. The first module and project start after the placement diagnostic.</p>
+      )}
+    </section>
+
+    <section aria-labelledby="verified" class="home-section">
+      <h2 id="verified">Verified work</h2>
+      {verified.length ? (
+        <ul class="card-grid">
+          {verified.map(x => (
+            <li class="card">
+              <a href={href(`/projects/${x.id}/`)}>{x.upstream.title}</a>
+              <p>{x.upstream.tagline}</p>
+              <p class="meta">Level {x.upstream.level} · {LEVEL_NAMES[x.upstream.level]} <StatusBadge status={x.lab.status} /></p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">No project is verified yet. A project appears here once every stage passes its checks and the evidence is committed.</p>
+      )}
+    </section>
+
+    <section aria-labelledby="method" class="home-section">
+      <h2 id="method">How each project is worked</h2>
+      <ol class="method-steps">
+        <li><strong>Learn.</strong> A short mental model, a recall check on the prerequisites, then the design: inputs, outputs, invariants and failure modes.</li>
+        <li><strong>Build.</strong> Tests come first. The core of each stage is written by the learner, with hints rather than answers.</li>
+        <li><strong>Understand.</strong> The checks run for real, the idea is explained back, and the notes record what was observed, not what was hoped.</li>
+      </ol>
+      <p><a href={href('/method/')}>How this lab works</a></p>
+    </section>
+  </div>
+</StarlightPage>
+
+<style>
+  .home { max-width: 60rem; margin-inline: auto; padding-block: var(--lab-space-7) var(--lab-space-8); }
+  .home-intro { padding-block-end: var(--lab-space-7); border-block-end: 1px solid var(--sl-color-hairline); }
+  .eyebrow { font-size: var(--sl-text-sm); font-weight: 600; letter-spacing: 0.02em; color: var(--sl-color-gray-3); margin: 0; }
+  .home-title { font-size: clamp(2.5rem, 1.8rem + 3vw, 3.75rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.05; color: var(--sl-color-white); margin: var(--lab-space-2) 0 0; }
+  .home-subtitle { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); font-weight: 500; letter-spacing: -0.01em; color: var(--sl-color-gray-2); margin: var(--lab-space-2) 0 0; }
+  .home-lede { max-width: 40rem; font-size: 1.125rem; color: var(--sl-color-gray-2); margin-block: var(--lab-space-5) 0; }
+  .home-actions { display: flex; flex-wrap: wrap; gap: var(--lab-space-3); margin-block-start: var(--lab-space-6); }
+  .home-section { padding-block: var(--lab-space-7) 0; }
+  .home-section h2 { font-size: var(--sl-text-h3); margin: 0 0 var(--lab-space-4); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: 0; background: var(--lab-surface); border: 1px solid var(--sl-color-hairline); border-radius: var(--lab-radius-lg); overflow: hidden; }
+  .stat { margin: 0; box-shadow: 1px 0 var(--sl-color-hairline), 0 1px var(--sl-color-hairline); padding: var(--lab-space-5); display: flex; flex-direction: column-reverse; gap: var(--lab-space-1); }
+  .stat dd { margin: 0; padding: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--sl-color-white); }
+  .stat dt { font-weight: 500; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .caption { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); margin-block-start: var(--lab-space-3); }
+  .empty { color: var(--sl-color-gray-3); margin: 0; padding: var(--lab-space-5); border: 1px dashed var(--sl-color-gray-5); border-radius: var(--lab-radius-md); }
+  .method-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--lab-space-4); padding: 0; margin: 0 0 var(--lab-space-4); list-style: none; }
+  .method-steps li { margin: 0; padding: var(--lab-space-5); background: var(--lab-surface); border: 1px solid var(--sl-color-hairline); border-radius: var(--lab-radius-lg); color: var(--sl-color-gray-2); }
+  .method-steps strong { display: block; color: var(--sl-color-white); margin-block-end: var(--lab-space-1); }
+  .plain-list { padding-inline-start: 1.25rem; }
+</style>

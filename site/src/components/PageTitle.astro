@@ -1,0 +1,33 @@
+---
+// Adds a breadcrumb trail above Starlight's page title for nested pages.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { href, projectById } from '../lib/curriculum';
+
+const route = Astro.locals.starlightRoute;
+// The home page renders its own editorial h1.
+const isHome = route.id === '' || route.id === 'index';
+const segments = route.id.replace(/\/$/, '').split('/').filter(Boolean);
+const SECTIONS: Record<string, { label: string; path: string }> = {
+  foundations: { label: 'Foundations', path: '/path/' },
+  concepts: { label: 'Concept library', path: '/concepts/' },
+  patterns: { label: 'Concept library', path: '/concepts/' },
+  journal: { label: 'Journal', path: '/journal/' },
+  projects: { label: 'Projects', path: '/projects/' },
+  notes: { label: 'Projects', path: '/projects/' },
+};
+const crumbs: { label: string; path: string }[] = [];
+if (segments.length > 1 && SECTIONS[segments[0]]) {
+  crumbs.push({ label: 'Home', path: '/' }, SECTIONS[segments[0]]);
+  const project = segments[0] === 'notes' ? projectById.get(segments[1]) : undefined;
+  if (project) crumbs.push({ label: project.upstream.title, path: `/projects/${project.id}/` });
+}
+---
+{crumbs.length > 0 && (
+  <nav class="lab-breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {crumbs.map(c => <li><a href={href(c.path)}>{c.label}</a></li>)}
+      <li><span aria-current="page">{route.entry.data.title}</span></li>
+    </ol>
+  </nav>
+)}
+{!isHome && <Default />}

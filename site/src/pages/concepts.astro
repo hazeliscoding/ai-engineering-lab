@@ -1,0 +1,44 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import StatusBadge from '../components/StatusBadge.astro';
+import { curriculum, areaById, href } from '../lib/curriculum';
+
+const docs = await getCollection('docs');
+const shelf = (prefix: string) => docs.filter(e => e.id.startsWith(`${prefix}/`)).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const foundations = shelf('foundations');
+const concepts = [...shelf('concepts'), ...shelf('patterns')];
+const planned = curriculum.modules.filter(m => !m.page);
+---
+<StarlightPage frontmatter={{ title: 'Concept library', description: 'Module pages, concept cards and the glossary, in plain language.' }}
+  headings={[{ depth: 2, slug: 'modules', text: 'Module pages' }, { depth: 2, slug: 'cards', text: 'Concept cards' }, { depth: 2, slug: 'glossary', text: 'Glossary' }, { depth: 2, slug: 'planned', text: 'Modules not written yet' }]}>
+  <p>Explanations written as the lab works through the curriculum. Pages appear here when they are written; nothing is pre-filled.</p>
+
+  <h2 id="modules">Module pages</h2>
+  <ul class="entries">
+    {foundations.map(e => <li><a href={href(`/${e.id}/`)}>{e.data.title}</a>{e.data.description && <p>{e.data.description}</p>}</li>)}
+  </ul>
+
+  <h2 id="cards">Concept cards</h2>
+  {concepts.length ? (
+    <ul class="entries">{concepts.map(e => <li><a href={href(`/${e.id}/`)}>{e.data.title}</a>{e.data.description && <p>{e.data.description}</p>}</li>)}</ul>
+  ) : <p class="note">None yet. A concept card is written when a project stage needs an idea explained on its own.</p>}
+
+  <h2 id="glossary">Glossary</h2>
+  <p><a href={href('/glossary/')}>Glossary</a>: one meaning per term, used the same way in code, notes and tests.</p>
+
+  <h2 id="planned">Modules not written yet</h2>
+  <p class="note">{planned.length} modules have an outline in <code>curriculum/prerequisites.json</code> but no page. See them in order on the <a href={href('/path/')}>learning path</a>.</p>
+  <ul class="compact">
+    {planned.map(m => <li><a href={href(`/path/#${m.id}`)}>{m.title}</a> <span class="note">{areaById.get(m.area)?.title}</span> <StatusBadge status={m.status} kind="module" /></li>)}
+  </ul>
+</StarlightPage>
+
+<style>
+  .entries { list-style: none; padding: 0; }
+  .entries li { padding-block: var(--lab-space-3); border-block-end: 1px solid var(--sl-color-hairline); margin: 0; }
+  .entries a { font-weight: 600; }
+  .entries p { margin: var(--lab-space-1) 0 0; color: var(--sl-color-gray-2); }
+  .note { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+  .compact li { margin-block: var(--lab-space-1); }
+</style>

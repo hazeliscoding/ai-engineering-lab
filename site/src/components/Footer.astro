@@ -1,0 +1,11 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { catalog } from '../lib/curriculum';
+const up = catalog.upstream;
+---
+<Default />
+<p class="lab-attribution">
+  Project catalog and curriculum structure from <a href={up.repository}>{up.name}</a> ({up.license.spdx}, {up.license.copyright.replace(/^Copyright\s*/, '')}),
+  captured {up.capturedOn} at <a href={`${up.repository}/tree/${up.commit}`}><code>{up.commit.slice(0, 7)}</code></a>.
+  Lab notes and code are MIT licensed.
+</p>

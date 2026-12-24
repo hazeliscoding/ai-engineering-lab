@@ -1,0 +1,115 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import StatusBadge from '../../components/StatusBadge.astro';
+import {
+  catalog, href, moduleById, projectById, areaById, lessonTitle, upstreamLessonUrl, repoUrl,
+  LEVEL_NAMES, LANGUAGE_LABEL, VALIDATION_LABEL, STATUS, type Project,
+} from '../../lib/curriculum';
+
+export function getStaticPaths() {
+  return catalog.projects.map(project => ({ params: { id: project.id }, props: { project } }));
+}
+const { project } = Astro.props as { project: Project };
+const { upstream: up, lab } = project;
+const planned = up.availability === 'planned';
+const notes = (await getCollection('docs')).find(e => e.id === `notes/${project.id}`);
+const objectives = lab.objectives.length ? lab.objectives : up.skills;
+const headings = [
+  { depth: 2, slug: 'status', text: 'Status' },
+  { depth: 2, slug: 'goals', text: 'Learning goals' },
+  { depth: 2, slug: 'stages', text: planned ? 'Proposed milestones' : 'Stages' },
+  { depth: 2, slug: 'prerequisites', text: 'Prerequisites' },
+  { depth: 2, slug: 'evidence', text: 'Implementation and evidence' },
+  { depth: 2, slug: 'notes', text: 'Notes' },
+  { depth: 2, slug: 'sources', text: 'Sources' },
+];
+---
+<StarlightPage frontmatter={{ title: up.title, description: up.tagline }} headings={headings}>
+  <p class="tagline">{up.tagline}</p>
+  <dl class="facts not-content">
+    <div><dt>Status</dt><dd><StatusBadge status={lab.status} /></dd></div>
+    <div><dt>Level</dt><dd>{up.level} · {LEVEL_NAMES[up.level]}</dd></div>
+    <div><dt>Stages</dt><dd>{up.stageCount ?? 'Not released'}</dd></div>
+    <div><dt>Upstream estimate</dt><dd>{up.hours ? `~${up.hours} h` : 'None given'}</dd></div>
+    <div><dt>Upstream language</dt><dd>{up.languages.join(', ')}</dd></div>
+    <div><dt>Lab language</dt><dd>{lab.language.choice.map(l => LANGUAGE_LABEL[l] ?? l).join(', ')}{lab.language.decided ? '' : ' (proposed)'}</dd></div>
+  </dl>
+
+  <h2 id="status">Status</h2>
+  <p><StatusBadge status={lab.status} /> {STATUS[lab.status].meaning}</p>
+  {planned && <p>Upstream lists this project on its roadmap with proposed milestones. There is no stage lesson, starter or grader to work from yet, so the lab will not start it until upstream releases it.</p>}
+  <p>{up.summary}</p>
+  {up.youWillBuild && <p><strong>Deliverable:</strong> {up.youWillBuild}</p>}
+
+  <h2 id="goals">Learning goals</h2>
+  {objectives.length ? (
+    <>
+      {!lab.objectives.length && <p class="note">From the upstream project's skill list. They will be restated in the lab's own words at the project's Orient step.</p>}
+      <ul>{objectives.map(o => <li>{o}</li>)}</ul>
+    </>
+  ) : <p class="note">Not stated yet. They are written at the project's Orient step.</p>}
+  <p>
+    <strong>Modules:</strong>{' '}
+    {lab.modules.map((m, i) => <>{i > 0 && ', '}<a href={href(`/path/#${m}`)}>{moduleById.get(m)?.title}</a></>)}{' '}
+    <span class="note">({areaById.get(moduleById.get(lab.modules[0])?.area ?? '')?.title})</span>
+  </p>
+
+  <h2 id="stages">{planned ? 'Proposed milestones' : 'Stages'}</h2>
+  {planned ? (
+    <ol>{(up.proposedMilestones ?? []).map(m => <li>{m}</li>)}</ol>
+  ) : (
+    <div class="table-wrap">
+      <table class="stages">
+        <caption class="sr-only">Stages of {up.title} and their lab status</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Stage</th><th scope="col">Concepts</th><th scope="col" class="nowrap">Lab status</th></tr></thead>
+        <tbody>
+          {up.stages.map((s, i) => (
+            <tr>
+              <td class="num">{i + 1}</td>
+              <td><strong>{s.title}</strong><br /><span class="note">{s.summary}</span></td>
+              <td>{s.concepts.join(', ')}</td>
+              <td>{lab.stages[s.id]?.status === 'verified' ? 'Verified' : lab.stages[s.id]?.status === 'in-progress' ? 'In progress' : 'Not started'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2 id="prerequisites">Prerequisites</h2>
+  {up.prerequisiteProjects.length > 0 && (
+    <p>Projects: {up.prerequisiteProjects.map((id, i) => <>{i > 0 && ', '}<a href={href(`/projects/${id}/`)}>{projectById.get(id)?.upstream.title ?? id}</a></>)}</p>
+  )}
+  {up.prerequisiteLessons.length > 0 && (
+    <p>Upstream lessons: {up.prerequisiteLessons.map((l, i) => <>{i > 0 && ', '}<a href={upstreamLessonUrl(l.path)}>{l.title || lessonTitle(l.path)}</a></>)}</p>
+  )}
+  {up.prerequisiteNotes.length > 0 && <ul>{up.prerequisiteNotes.map(n => <li>{n}</li>)}</ul>}
+  {!up.prerequisiteProjects.length && !up.prerequisiteLessons.length && !up.prerequisiteNotes.length && <p class="note">Upstream lists none.</p>}
+
+  <h2 id="evidence">Implementation and evidence</h2>
+  <p><strong>Validation plan:</strong> {VALIDATION_LABEL[lab.validation]}.</p>
+  <p class="note">{lab.language.why}</p>
+  {lab.path ? <p>Source: <a href={repoUrl(lab.path)}><code>{lab.path}</code></a></p> : <p>No implementation yet.</p>}
+  {lab.evidence?.length ? <ul>{lab.evidence.map(e => <li><code>{e}</code></li>)}</ul> : <p>No checks have run, so nothing is claimed.</p>}
+
+  <h2 id="notes">Notes</h2>
+  {notes ? <p><a href={href(`/notes/${project.id}/`)}>Learning notes for {up.title}</a></p> : <p>Pending. Notes are written after the project is built, from its real test results.</p>}
+
+  <h2 id="sources">Sources</h2>
+  <ul>
+    <li><a href={up.links.page}>{planned ? 'Upstream project catalog' : 'Upstream project page'}</a> on {catalog.upstream.name}</li>
+    <li><a href={up.links.source}>{planned ? 'Upstream project roadmap' : 'Upstream project source'}</a> at <code>{catalog.upstream.commit.slice(0, 7)}</code> ({catalog.upstream.license.spdx})</li>
+  </ul>
+</StarlightPage>
+
+<style>
+  .tagline { font-size: 1.125rem; color: var(--sl-color-gray-2); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); margin-block: var(--lab-space-5) 0; background: var(--lab-surface); border: 1px solid var(--sl-color-hairline); border-radius: var(--lab-radius-lg); overflow: hidden; }
+  .facts > div { margin: 0; padding: var(--lab-space-3) var(--lab-space-4); box-shadow: 1px 0 var(--sl-color-hairline), 0 1px var(--sl-color-hairline); }
+  .facts dt { font-size: var(--sl-text-xs); font-weight: 600; color: var(--sl-color-gray-3); }
+  .nowrap, .stages td:last-child { white-space: nowrap; }
+  .facts dd { margin: var(--lab-space-1) 0 0; color: var(--sl-color-white); }
+  .note { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+  .num { font-variant-numeric: tabular-nums; color: var(--sl-color-gray-3); }
+</style>
