@@ -1,0 +1,40 @@
+# Dependencies and build output
+node_modules/
+site/dist/
+site/.astro/
+
+# Generated at build time from docs/; the canonical Markdown lives there
+site/src/content/docs/
+site/src/generated/
+
+# Upstream checkout used by the catalog sync (contains reference solutions: don't read them)
+.upstream/
+
+# Private learner reflections: never published
+.private/
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Rust
+target/
+
+# Local environment and noise
+.playwright-mcp/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Agent instructions are ignored globally; this repository commits them
+!AGENTS.md
+!CLAUDE.md
