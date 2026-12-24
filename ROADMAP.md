@@ -113,7 +113,7 @@ the owner's responsibility.
 - [x] CI workflow: script tests, catalog rules, site build, link check, secret scan, per-project test discovery
 - [x] Pages deploy workflow, prepared and not run
 - [ ] Placement diagnostic answered and the baseline recorded in `LEARNING.md`
-- [ ] Repository published on GitHub, once the owner approves
+- [x] Repository published on GitHub (2026-12-23); CI passed on its first run
 
 **Done when:** CI passes on GitHub and the diagnostic baseline is committed.
 
